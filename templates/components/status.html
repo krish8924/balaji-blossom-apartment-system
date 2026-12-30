@@ -1,0 +1,1 @@
+<span class="pill pill-{{ status }}"><span></span>{% if status == 'not_due' %}Not due yet{% elif status == 'not_applicable' %}N/A{% else %}{{ status|title }}{% endif %}</span>

@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+pymongo>=4.10,<5
+dnspython>=2.7,<3
+python-dotenv>=1.0,<2
+reportlab>=4.2,<5
+whitenoise>=6.8,<7
+gunicorn>=23,<28; platform_system != "Windows"

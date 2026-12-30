@@ -1,0 +1,36 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#112a4b"><title>{% block title %}Dashboard{% endblock %} · Balaji Blossom</title>
+<link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}"><link rel="stylesheet" href="{% static 'css/portal.css' %}"></head>
+<body>
+{% if me %}
+<div class="app-shell">
+<aside id="sidebar" class="sidebar">
+<a href="{% url 'dashboard' %}" class="brand"><span class="brand-icon"><i data-lucide="building-2"></i></span><div><strong>Balaji Blossom</strong><small>RESIDENTIAL PORTAL</small></div></a>
+<div class="nav-section">WORKSPACE</div>
+<nav class="navigation">
+{% url 'dashboard' as dash %}{% url 'history' as hist %}{% url 'queue' as queue %}{% url 'residents' as res %}{% url 'layout' as lay %}{% url 'reports' as rep %}{% url 'announcements' as ann %}{% url 'contacts' as con %}{% url 'profile' as prof %}{% url 'staff' as staff %}{% url 'settings' as sett %}
+<a href="{{ dash }}" class="{% if request.path == dash %}active{% endif %}"><i data-lucide="layout-dashboard"></i>Overview</a>
+<a href="{{ hist }}" class="{% if request.path == hist %}active{% endif %}"><i data-lucide="wallet"></i>Maintenance</a>
+{% if is_management %}
+<a href="{{ queue }}" class="{% if request.path == queue %}active{% endif %}"><i data-lucide="list-checks"></i>Payment verification</a>
+<a href="{{ res }}" class="{% if '/residents/' in request.path %}active{% endif %}"><i data-lucide="users"></i>Residents</a>
+<a href="{{ lay }}" class="{% if request.path == lay %}active{% endif %}"><i data-lucide="building"></i>Apartment layout</a>
+<a href="{{ rep }}" class="{% if request.path == rep %}active{% endif %}"><i data-lucide="chart-no-axes-combined"></i>Reports</a>
+{% endif %}
+<div class="nav-section">COMMUNITY</div>
+<a href="{{ ann }}" class="{% if '/announcements/' in request.path %}active{% endif %}"><i data-lucide="megaphone"></i>Announcements</a>
+<a href="{{ con }}" class="{% if '/contacts/' in request.path %}active{% endif %}"><i data-lucide="contact"></i>Contacts</a>
+<div class="nav-section">ACCOUNT</div>
+<a href="{{ prof }}" class="{% if request.path == prof %}active{% endif %}"><i data-lucide="user-round"></i>My profile</a>
+{% if is_admin %}<a href="{{ staff }}" class="{% if '/staff/' in request.path %}active{% endif %}"><i data-lucide="shield-check"></i>Management accounts</a><a href="{{ sett }}" class="{% if request.path == sett %}active{% endif %}"><i data-lucide="settings"></i>Apartment settings</a>{% endif %}
+</nav>
+<div class="sidebar-footer"><span class="status-dot"></span> {{ me.role|title }} workspace<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="logout-btn" title="Sign out"><i data-lucide="log-out"></i> Sign out</button></form></div>
+</aside>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<main class="main">
+<header class="topbar"><div class="d-flex align-items-center gap-3"><button class="icon-btn mobile-toggle" id="sidebar-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><i data-lucide="menu"></i></button><span class="topbar-label"><i data-lucide="building-2"></i> Balaji Blossom <span class="text-muted d-none d-md-inline">/ {{ me.role|title }} portal</span></span></div><div class="d-flex align-items-center gap-3"><a class="icon-btn d-none d-sm-inline-flex" href="{% url 'announcements' %}" aria-label="Announcements"><i data-lucide="bell"></i></a><div class="dropdown"><button class="account-menu" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar">{{ me.name|first|upper }}</span><span class="account-copy"><strong>{{ me.name }}</strong><small>{% if me.flat_no %}{{ me.flat_no }}{% else %}{{ me.role|title }}{% endif %}</small></span><i data-lucide="chevron-down" class="d-none d-sm-inline"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="{% url 'profile' %}">My profile</a></li><li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item">Sign out</button></form></li></ul></div></div></header>
+<div class="page-content"><div class="notifications">{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}</div>
+{% block content %}{% endblock %}<footer class="portal-footer"><span>{{ apartment_info.name }}</span><span>Maintenance · Community · Management</span></footer></div></main></div>
+{% else %}{% block public %}{% endblock %}{% endif %}
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script><script src="{% static 'vendor/lucide.min.js' %}"></script><script src="{% static 'vendor/chart.umd.min.js' %}"></script><script src="{% static 'js/portal.js' %}"></script>
+{% block scripts %}{% endblock %}</body></html>
